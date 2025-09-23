@@ -78,12 +78,17 @@
                 Dashboard
             </a>
 
-            <a class="nav-link px-3 py-2 d-flex align-items-center active" href="{{ route('admin.products') }}">
+            <a class="nav-link px-3 py-2 d-flex align-items-center" href="{{ route('admin.categories.index') }}">
+                <i class="ri-user-line me-3"></i>
+                Categories
+            </a>
+
+            <a class="nav-link px-3 py-2 d-flex align-items-center active" href="{{ route('admin.products.index') }}">
                 <i class="ri-product-hunt-line me-3"></i>
                 Products
             </a>
 
-            <a class="nav-link px-3 py-2 d-flex align-items-center" href="{{route('admin.orders')}}">
+            <a class="nav-link px-3 py-2 d-flex align-items-center" href="{{route('admin.orders.index')}}">
                 <i class="ri-shopping-cart-2-line me-3"></i>
                 Orders
                 <span class="badge bg-warning text-dark ms-auto">12</span>
