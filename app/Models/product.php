@@ -9,10 +9,11 @@ class product extends Model
     protected $fillable = [
         'name',
         'description',
+        'sku',
         'price',
         'stock',
         'category_id',
-        'image_url',
+        'image',
         'status'
     ];
 }
