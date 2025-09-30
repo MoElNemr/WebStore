@@ -16,7 +16,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = category::paginate(15);
+        $categories = category::all();
 
         $products = product::where('status', 'active')->get();
         return view('admin.category', compact('categories', 'products'));

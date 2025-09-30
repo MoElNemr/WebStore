@@ -106,3 +106,32 @@ document.querySelectorAll('[delete-url]').forEach(button => {
         });
     });
 });
+
+// DataTable initializer function
+function initDataTable(selector) {
+    if (typeof $ === 'undefined' || typeof $.fn.DataTable === 'undefined') {
+        console.error('jQuery or DataTables is not loaded.');
+        return;
+    }
+    $(selector).DataTable({
+        "responsive": true,
+        "pageLength": 10,
+        "lengthMenu": [ [10, 25, 50, 100], [10, 25, 50, 100] ],
+        "lengthChange": true,
+        "ordering": true,
+        "info": true, // Set this to true to enable the info display
+        "autoWidth": false,
+        "language": {
+            "search": "Search:",
+            "lengthMenu": "Show _MENU_ entries per page",
+            "info": "Showing _START_ to _END_ of _TOTAL_ entries", // Add this line
+            "paginate": {
+                "next": "Next &raquo;",
+                "previous": "&laquo; Previous"
+            }
+        }
+    });
+}
+
+
+

@@ -14,81 +14,47 @@
 
     <!-- Categories Table -->
     <div class="card shadow">
-        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold text-primary">{{$categories->count()}} Categories</h6>
-            <div class="d-flex">
-                <input id="searchInput" type="text" class="form-control form-control me-2" placeholder="Search categories...">
-                <select class="form-select form-select-sm" style="width: auto;" id="statusInput">
-                    <option selected>All Status</option>
-                    <option>Active</option>
-                    <option>Inactive</option>
-                </select>
-            </div>
-        </div>
         <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Products</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Date Created</th>
-                            <th scope="col" class="text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($categories as $category)
-                        <tr filter-id="{{ $category->id }}">
-                            <th scope="row">{{ $loop->iteration }}</th>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                        <i class="ri-folder-3-line text-white"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold">{{$category->name}}</div>
-                                        <small class="text-muted">{{ $category->code }}</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>{{ \Illuminate\Support\Str::limit($category->description, 50) }}</td>
-                            <td>
-                                <span class="badge bg-primary">{{$products->where('category_id', $category->id)->count()}} products</span>
-                            </td>
-                            <td>
-                                <span class="badge {{ $category->status === 'active' ? 'bg-success' : 'bg-danger' }}">{{ $category->status }}</span>
-                            </td>
-                            <td>{{ $category->created_at->format('Y-m-d') }}</td>
-                            <td>
-                                <div class="d-flex justify-content-center">
-                                    <button class="btn btn-sm btn-outline-info me-1" data-bs-toggle="modal" data-bs-target="#viewCategoryModal{{ $category->id }}">
-                                        <i class="ri-eye-line"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="editForm({{ $category->id }})" data-bs-toggle="modal" data-bs-target="#editCategoryModal">
-                                        <i class="ri-edit-line"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-danger" delete-url="{{ route('admin.categories.delete', $category->id) }}">
-                                        <i class="ri-delete-bin-line"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination -->
-            <!-- Laravel Blade Pagination -->
-            <div class="d-flex justify-content-end">
-                <nav>
-                    {!! $categories->links('pagination::bootstrap-5') !!}
-                </nav>
-            </div>
-
+            <table id="categoryTable" class="table table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Category Name</th>
+                        <th scope="col">Code</th>
+                        <th scope="col">Products</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Date Created</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($categories as $category)
+                    <tr>
+                        <td>{{ $category->name }}</td>
+                        <td>{{ $category->code }}</td>
+                        <td>{{ $products->where('category_id', $category->id)->count() }} products</td>
+                        <td>
+                            @if($category->status === 'active')
+                                <span class="badge bg-success">Active</span>
+                            @else
+                                <span class="badge bg-danger">Inactive</span>
+                            @endif
+                        </td>
+                        <td>{{ $category->created_at->format('F j, Y') }}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#viewCategoryModal{{ $category->id }}">
+                                <i class="ri-eye-line"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $category->id }}">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" delete-url="{{ route('admin.categories.delete', $category->id) }}" >
+                                <i class="ri-delete-bin-line"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -142,30 +108,31 @@
 </div>
 
 <!-- Edit Category Modal -->
-<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+@foreach ($categories as $category)
+<div class="modal fade" id="editCategoryModal{{ $category->id }}" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editCategoryModalLabel">
-                    <i class="ri-edit-line me-2"></i>Edit Category
+                    <i class="ri-edit-line me-2"></i>Edit {{$category->name}}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="" method="POST" enctype="multipart/form-data" data-ajax="true">
+                <form action="{{ route('admin.categories.update', $category->id) }}" method="POST" enctype="multipart/form-data" data-ajax="true">
                     @csrf
                     @method('PUT')
                     <div class="mb-3">
                         <label for="editCategoryName" class="form-label">Category Name *</label>
-                        <input type="text" class="form-control" id="editCategoryName" name="name" value="Electronics" required>
+                        <input type="text" class="form-control" id="editCategoryName" name="name" value="{{$category->name}}" required>
                     </div>
                     <div class="mb-3">
                         <label for="editCategoryCode" class="form-label">Category Code</label>
-                        <input type="text" class="form-control" id="editCategoryCode" name="code" value="ELEC-001">
+                        <input type="text" class="form-control" id="editCategoryCode" name="code" value="{{$category->code}}">
                     </div>
                     <div class="mb-3">
                         <label for="editCategoryDescription" class="form-label">Description</label>
-                        <textarea class="form-control" id="editCategoryDescription" name="description" rows="3">Smartphones, laptops, accessories and gadgets</textarea>
+                        <textarea class="form-control" id="editCategoryDescription" name="description" rows="3">{{ $category->description }}</textarea>
                     </div>
                     <div class="mb-3">
                         <label for="editCategoryImage" class="form-label">Category Image</label>
@@ -174,14 +141,14 @@
                     <div class="mb-3">
                         <label for="editCategoryStatus" class="form-label">Status</label>
                         <select class="form-select" id="editCategoryStatus" name="status">
-                            <option value="active" selected>Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active" {{ $category->status == 'active' ? 'selected' : '' }}>Active</option>
+                            <option value="inactive" {{ $category->status == 'inactive' ? 'selected' : '' }}>Inactive</option>
                         </select>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary">
-                            <i class="ri-save-line me-2"></i>Update Category
+                            <i class="ri-save-line me-2"></i>Update {{$category->name}}
                         </button>
                     </div>
                 </form>
@@ -189,6 +156,8 @@
         </div>
     </div>
 </div>
+@endforeach
+
 
 <!-- View Category Modal -->
 @foreach ($categories as $category)
@@ -256,50 +225,8 @@
 @endsection
 @push('scripts')
     <script>
-        var paginated = @json($categories);
-        var categoriesList = paginated.data;
-        console.log(categoriesList);
         document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('statusInput').value = 'All Status';
-            document.getElementById('searchInput').addEventListener('input', search);
-            document.getElementById('statusInput').addEventListener('change', search);
+            initDataTable('#categoryTable');
         });
-
-        function editForm(id)
-        {
-            var editModal = document.getElementById('editCategoryModal');
-            editModal.querySelector('form').setAttribute('action', '/admin/categories/update/' + id);
-            var category = categoriesList.find(cat => cat.id === id);
-            if(category){
-                document.getElementById('editCategoryName').value = category.name;
-                document.getElementById('editCategoryCode').value = category.code;
-                document.getElementById('editCategoryDescription').value = category.description;
-                document.getElementById('editCategoryStatus').value = category.status;
-            }
-        }
-
-        function search()
-        {
-            var query = document.getElementById('searchInput').value.toLowerCase();
-            var filteredCategories = categoriesList.filter(function(category) {
-                return category.name.toLowerCase().includes(query) ||
-                    category.code.toLowerCase().includes(query) ||
-                    category.description.toLowerCase().includes(query);
-            });
-            document.querySelectorAll('tr[filter-id]').forEach(element => {
-                var categoryId = element.getAttribute('filter-id');
-                element.style.display = filteredCategories.some(cat => cat.id == categoryId) ? '' : 'none';
-            });
-            var statusQuery = document.getElementById('statusInput').value.toLowerCase();
-            document.querySelectorAll('tr[filter-id]').forEach(element => {
-                var categoryId = element.getAttribute('filter-id');
-                var category = categoriesList.find(cat => cat.id == categoryId);
-                if (statusQuery === 'all status' || category.status.toLowerCase() === statusQuery) {
-                    element.style.display = element.style.display === 'none' ? 'none' : '';
-                } else {
-                    element.style.display = 'none';
-                }
-            });
-        }
     </script>
+@endpush

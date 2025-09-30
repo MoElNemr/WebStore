@@ -14,86 +14,61 @@
 
         <!-- Products Table -->
         <div class="card shadow">
-            <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <h6 class="m-0 font-weight-bold text-primary">All Products</h6>
-                <div class="d-flex">
-                    <input type="text" id="searchInput" class="form-control form-control-sm me-2" placeholder="Search products...">
-                    <select id="categoryInput" class="form-select form-select-sm" style="width: auto;">
-                        <option selected>All Categories</option>
-                        @foreach($categories as $category)
-                        <option value="{{ $category->id }}">{{$category->name}}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
             <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Product</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Price</th>
-                                <th scope="col">Stock</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Date Added</th>
-                                <th scope="col" class="text-center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($products as $product)
-                            <tr filter-id="{{ $product->id }}">
-                                <th scope="row">{{ $loop->iteration }}</th>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div>
-                                            <div class="fw-bold">{{ $product->name }}</div>
-                                            <small class="text-muted">SKU: {{ $product->sku }}</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>{{ $categories->where('id' , $product->category_id)->first()->name }}</td>
-                                <td>{{ number_format($product->price, 2) }}</td>
-                                <td>
-                                    @php
-                                    if($product->stock > 20){
-                                        $bg = 'bg-success';
-                                    }elseif($product->stock < 20 && $product->stock > 0){
-                                        $bg = 'bg-warning';
-                                    }else{
-                                        $bg = 'bg-danger';
-                                    }
-                                    @endphp
-                                    <span class="badge {{ $bg }}">{{ $product->stock }} in stock</span>
-                                </td>
-                                <td>
-                                    <span class="badge {{$product->status == 'active' ? 'bg-success' : 'bg-danger'}}">{{ $product->status }}</span>
-                                </td>
-                                <td>{{ $product->created_at->format('Y-m-d') }}</td>
-                                <td>
-                                    <div class="d-flex justify-content-center">
-                                        <button class="btn btn-sm btn-outline-info me-1" data-bs-toggle="modal" data-bs-target="#viewProductModal{{ $product->id }}">
-                                            <i class="ri-eye-line"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editProductModal{{ $product->id }}">
-                                            <i class="ri-edit-line"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-outline-danger" delete-url="{{ route('admin.products.delete' , $product->id) }}">
-                                            <i class="ri-delete-bin-line"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <div>
-                    {{ $products->links('pagination::bootstrap-5') }}
-                </div>
+                <table id="productsTable" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Price ($)</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($products as $product)
+                        <tr>
+                            <td class="text-center">
+                                <img src="{{ Storage::url($product->image_url) }}" alt="Product Image" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                            </td>
+                            <td>{{ $product->name }}</td>
+                            <td>{{ $product->sku }}</td>
+                            <td>{{ $categories->where('id' , $product->category_id)->first()->name }}</td>
+                            <td>{{ number_format($product->price, 2) }}</td>
+                            <td>
+                                @if($product->stock > 10)
+                                    <span class="badge bg-success">{{ $product->stock }} in stock</span>
+                                @elseif($product->stock > 0)
+                                    <span class="badge bg-warning text-dark">{{ $product->stock }} low stock</span>
+                                @else
+                                    <span class="badge bg-danger">Out of stock</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($product->status == 'active')
+                                    <span class="badge bg-success">Active</span>
+                                @else
+                                    <span class="badge bg-danger">Inactive</span>
+                                @endif
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-info btn-sm me-1" data-bs-toggle="modal" data-bs-target="#viewProductModal{{ $product->id }}">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <button class="btn btn-primary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#editProductModal{{ $product->id }}">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm me-1" delete-url="{{ route('admin.products.delete', $product->id) }}">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -305,46 +280,10 @@
 
 
 @endsection
-@push('script')
+@push('scripts')
     <script>
-        var paginated = @json($products);
-        var productsList = paginated.data;
-        console.log(productsList);
         document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('categoryInput').value = 'All Categories';
-            document.getElementById('searchInput').addEventListener('input', search);
-            document.getElementById('categoryInput').addEventListener('change', search);
+            initDataTable('#productsTable');
         });
-
-        function search()
-        {
-            var query = document.getElementById('searchInput').value.toLowerCase();
-            var filteredProducts = productsList.filter(function(product) {
-                return product.name.toLowerCase().includes(query) ||
-                    product.sku.toLowerCase().includes(query) ||
-                    product.description.toLowerCase().includes(query);
-            });
-            document.querySelectorAll('tr[filter-id]').forEach(element => {
-                var productId = element.getAttribute('filter-id');
-                element.style.display = filteredProducts.some(pro => pro.id == productId) ? '' : 'none';
-            });
-
-            var categoryQuery = document.getElementById('categoryInput').value;
-
-            document.querySelectorAll('tr[filter-id]').forEach(element => {
-                var productId = element.getAttribute('filter-id');
-                var product = productsList.find(cat => cat.id == productId);
-                console.log(product.category_id);
-                console.log(categoryQuery)
-                if (categoryQuery === 'All Categories' || product.category_id == categoryQuery) {
-                    element.style.display = element.style.display === 'none' ? 'none' : '';
-                } else {
-                    element.style.display = 'none';
-                }
-            });
-
-            console.log(filteredProducts);
-        }
-
     </script>
+@endpush

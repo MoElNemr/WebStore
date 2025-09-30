@@ -17,7 +17,7 @@ class ProductController extends Controller
     public function index()
     {
         $categories = Category::all('id' , 'name');
-        $products = Product::paginate(15);
+        $products = Product::all();
         return view('admin.products', compact('products', 'categories'));
     }
 
